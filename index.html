@@ -636,7 +636,7 @@ let S={
 
 function isIOS(){return/iPad|iPhone|iPod/.test(navigator.userAgent)&&!window.MSStream;}
 function getPricingInfo(){
-  if(isIOS()){return{price:'$6.99/yr',link:'https://buy.stripe.com/aEU5lt8p8dUC4Km000',displayPrice:'$6.99 / yr',label:'$6.99 / year'};}
+  if(isIOS()){return{price:'$6.99/yr',link:'https://buy.stripe.com/28E14mbrw2bU2CecR5es001',displayPrice:'$6.99 / yr',label:'$6.99 / year'};}
   return{price:'$4.99/yr',link:'https://buy.stripe.com/14A28q2V0dUC4KmaIXes000',displayPrice:'$4.99 / yr',label:'$4.99 / year'};
 }
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.className='toast show';setTimeout(()=>t.className='toast',2400);}
