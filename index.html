@@ -608,8 +608,21 @@ function toggleGiftInput(){
   }
 }
 
+async function restorePlayPurchase(){
+  const service=await window.getDigitalGoodsService('https://play.google.com/billing');
+  const purchases=await service.listPurchases();
+  const active=purchases.find(function(p){return p.itemId===PLAY_SKU;});
+  if(active){await service.acknowledge(active.purchaseToken,'repeatable');setUnlocked();return true;}
+  return false;
+}
 function restorePurchase(){
   toast('Checking your subscription...');
+  if(isTWA()&&('getDigitalGoodsService' in window)){
+    restorePlayPurchase().then(function(found){
+      if(!found)toast('No active subscription found. Subscribe or use a gift code.');
+    }).catch(function(){toast('Could not check Play Store purchases. Please try again.');});
+    return;
+  }
   setTimeout(function(){
     if(isUnlocked()){toast('Access already active on this device.');}
     else{toast('No active subscription found. Subscribe or use a gift code.');}
@@ -635,13 +648,38 @@ let S={
 
 
 function isIOS(){return/iPad|iPhone|iPod/.test(navigator.userAgent)&&!window.MSStream;}
+// Trusted Web Activity (Android app wrapping this PWA) sets this referrer — Google Play policy
+// requires Play Billing (not Stripe) for in-app digital subscriptions on that surface.
+function isTWA(){return document.referrer.startsWith('android-app://');}
+const PLAY_SKU='septet_annual_access';
 function getPricingInfo(){
-  if(isIOS()){return{price:'$6.99/yr',link:'https://buy.stripe.com/28E14mbrw2bU2CecR5es001',displayPrice:'$6.99 / yr',label:'$6.99 / year'};}
-  return{price:'$4.99/yr',link:'https://buy.stripe.com/14A28q2V0dUC4KmaIXes000',displayPrice:'$4.99 / yr',label:'$4.99 / year'};
+  if(isTWA()){return{price:'$6.99/yr',link:null,displayPrice:'$6.99 / yr',label:'$6.99 / year',method:'play'};}
+  if(isIOS()){return{price:'$6.99/yr',link:'https://buy.stripe.com/28E14mbrw2bU2CecR5es001',displayPrice:'$6.99 / yr',label:'$6.99 / year',method:'stripe'};}
+  return{price:'$4.99/yr',link:'https://buy.stripe.com/14A28q2V0dUC4KmaIXes000',displayPrice:'$4.99 / yr',label:'$4.99 / year',method:'stripe'};
 }
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.className='toast show';setTimeout(()=>t.className='toast',2400);}
+async function purchaseViaPlayBilling(){
+  const service=await window.getDigitalGoodsService('https://play.google.com/billing');
+  const request=new PaymentRequest(
+    [{supportedMethods:'https://play.google.com/billing',data:{sku:PLAY_SKU}}]
+  );
+  const response=await request.show();
+  const purchaseToken=response.details.purchaseToken||response.details.token;
+  await response.complete('success');
+  await service.acknowledge(purchaseToken,'repeatable');
+  setUnlocked();
+}
 function triggerUnlock(){
-  window.location.href=getPricingInfo().link;
+  const p=getPricingInfo();
+  if(p.method==='play'){
+    if(!('getDigitalGoodsService' in window)){toast('Play Billing unavailable. Please update Google Play services.');return;}
+    purchaseViaPlayBilling().catch(function(e){
+      if(e && e.name==='AbortError')return; // user cancelled the native purchase sheet
+      toast('Purchase could not be completed. Please try again.');
+    });
+    return;
+  }
+  window.location.href=p.link;
 }
 function shareDate(){
   if(!isUnlocked()){S.showGate=true;render();return;}
@@ -707,7 +745,7 @@ function renderGate(){
     <div id="gift-code-msg" class="gift-msg"></div>
   </div>
   <button class="gate-skip" onclick="S.showGate=false;render()">Continue with Free Version</button>
-  <div class="gate-legal">Subscription auto-renews at ${p.price} unless cancelled before your renewal date. Manage or cancel your subscription through your account. Payment is processed securely by Stripe.</div>
+  <div class="gate-legal">Subscription auto-renews at ${p.price} unless cancelled before your renewal date. Manage or cancel your subscription through your account. ${p.method==='play'?'Payment is processed securely by Google Play.':'Payment is processed securely by Stripe.'}</div>
   </div>
   </div>`;
 }

@@ -1,0 +1,37 @@
+{
+  "packageId": "com.khepra9media.septet",
+  "host": "khepra9media.com",
+  "name": "Septet — Kemetic Calendar",
+  "launcherName": "Septet",
+  "display": "standalone",
+  "orientation": "portrait",
+  "themeColor": "#6b1e1e",
+  "navigationColor": "#6b1e1e",
+  "navigationColorDark": "#6b1e1e",
+  "navigationDividerColor": "#6b1e1e",
+  "navigationDividerColorDark": "#6b1e1e",
+  "backgroundColor": "#0a1628",
+  "enableNotifications": false,
+  "startUrl": "/septet/",
+  "iconUrl": "https://khepra9media.com/septet/icon-512.png",
+  "maskableIconUrl": "https://khepra9media.com/septet/icon-512.png",
+  "webManifestUrl": "https://khepra9media.com/septet/manifest.json",
+  "fallbackType": "customtabs",
+  "features": {
+    "playBilling": {
+      "enabled": true
+    }
+  },
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://khepra9media.com/septet/",
+  "minSdkVersion": 21,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1
+}
