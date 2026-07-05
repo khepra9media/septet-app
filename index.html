@@ -634,9 +634,14 @@ let S={
 };
 
 
+function isIOS(){return/iPad|iPhone|iPod/.test(navigator.userAgent)&&!window.MSStream;}
+function getPricingInfo(){
+  if(isIOS()){return{price:'$6.99/yr',link:'https://buy.stripe.com/aEU5lt8p8dUC4Km000',displayPrice:'$6.99 / yr',label:'$6.99 / year'};}
+  return{price:'$4.99/yr',link:'https://buy.stripe.com/14A28q2V0dUC4KmaIXes000',displayPrice:'$4.99 / yr',label:'$4.99 / year'};
+}
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.className='toast show';setTimeout(()=>t.className='toast',2400);}
 function triggerUnlock(){
-  window.location.href='https://buy.stripe.com/14A28q2V0dUC4KmaIXes000';
+  window.location.href=getPricingInfo().link;
 }
 function shareDate(){
   if(!isUnlocked()){S.showGate=true;render();return;}
@@ -662,6 +667,7 @@ function addAct(){
 
 // ── GATE RENDER ──────────────────────────────────────────────────
 function renderGate(){
+  const p=getPricingInfo();
   return`<div class="app" style="min-height:100vh;display:flex;flex-direction:column;background:var(--navy)">
   <div class="hdr" style="flex-shrink:0">
     <div class="hl">
@@ -672,7 +678,7 @@ function renderGate(){
   <div class="gate" style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch">
   <div class="gate-star">⭐</div>
   <div class="gate-title">Septet Annual Access</div>
-  <div class="gate-sub">$4.99 per year · Cancel anytime</div>
+  <div class="gate-sub">${p.price} per year · Cancel anytime</div>
   <div class="gate-feat">
     <div style="font-family:var(--f-s);font-size:11px;letter-spacing:2px;color:rgba(212,160,23,.5);margin-bottom:9px;text-align:center;text-transform:uppercase">Full access includes</div>
     <div class="gate-feat-row"><div class="gate-feat-ico">🌙</div><div class="gate-feat-txt"><b>Dream Log</b><br>Record dreams with Kemetic timestamps, mood tags, and full notes</div></div>
@@ -688,9 +694,9 @@ function renderGate(){
     </div>
     <div class="gate-free-row"><div class="gate-free-ico">📆</div><div class="gate-free-txt">Monthly calendar · Today's Kemetic date · Dekan day names · Sacred day types · Moon phases · Medu Neter numbers</div></div>
   </div>
-  <div class="gate-price">$4.99 / yr</div>
+  <div class="gate-price">${p.displayPrice}</div>
   <div class="gate-price-sub">Billed annually · Cancel anytime from your account</div>
-  <button class="gate-btn" onclick="triggerUnlock()">Subscribe · $4.99 / year</button>
+  <button class="gate-btn" onclick="triggerUnlock()">Subscribe · ${p.label}</button>
   <button class="gate-restore" onclick="restorePurchase()">Restore Previous Purchase</button>
   <div style="width:100%;max-width:340px;text-align:center">
     <button class="gift-toggle" onclick="toggleGiftInput()">Have a gift code?</button>
@@ -701,7 +707,7 @@ function renderGate(){
     <div id="gift-code-msg" class="gift-msg"></div>
   </div>
   <button class="gate-skip" onclick="S.showGate=false;render()">Continue with Free Version</button>
-  <div class="gate-legal">Subscription auto-renews at $4.99/year unless cancelled before your renewal date. Manage or cancel your subscription through your account. Payment is processed securely by Stripe.</div>
+  <div class="gate-legal">Subscription auto-renews at ${p.price} unless cancelled before your renewal date. Manage or cancel your subscription through your account. Payment is processed securely by Stripe.</div>
   </div>
   </div>`;
 }
@@ -735,7 +741,7 @@ function render(){
   </div>
   <div class="hr">
     ${unlocked?`<button class="ib" onclick="shareDate()">Share</button>`:`<button class="ib" onclick="S.showGate=true;render()">&#128274; Unlock</button>`}
-    ${!isSubView?`<button class="ib" onclick="${unlocked?`sv('year')`:`S.showGate=true;render()`}">${unlocked?'Year':'&#11088; $4.99/yr'}</button>`:''}
+    ${!isSubView?`<button class="ib" onclick="${unlocked?`sv('year')`:`S.showGate=true;render()`}">${unlocked?'Year':'&#11088; '+getPricingInfo().price}</button>`:''}
   </div></div>`;
 
   // FASTING BANNER
